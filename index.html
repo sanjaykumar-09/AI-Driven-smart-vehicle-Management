@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartGuard AI Agent — AIoT-based autonomous smart vehicle safety system with real-time monitoring, predictive maintenance, and AI-powered assistance.">
+  <title>SmartGuard AI Agent — Smart Vehicle Safety</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Leaflet.js -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/agents.css">
+  <link rel="stylesheet" href="css/chat.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🛡️</div>
+      <div class="brand-text">
+        <span class="brand-name">SmartGuard AI</span>
+        <span class="brand-sub">Vehicle Safety Agent</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Monitor</div>
+
+      <div class="nav-item active" data-view="dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Dashboard</span>
+      </div>
+
+      <div class="nav-item" data-view="agents">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Agents</span>
+        <span class="nav-badge normal" id="nav-agent-badge">7</span>
+      </div>
+
+      <div class="nav-item" data-view="map">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+        </svg>
+        <span>Map</span>
+      </div>
+
+      <div class="nav-item" data-view="chat">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>AI Chat</span>
+      </div>
+
+      <div class="nav-section-label">Simulation</div>
+
+      <div class="nav-item" style="cursor: default;">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span id="sim-status"><span class="status-dot"></span> Stopped</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="simulation-control">
+        <label>Scenario</label>
+        <select class="select w-full" id="scenario-select">
+          <!-- Populated by JS -->
+        </select>
+        <div class="sim-buttons">
+          <button class="btn btn-primary btn-sm w-full" id="btn-start">▶ Start</button>
+          <button class="btn btn-danger btn-sm w-full hidden" id="btn-stop">⏹ Stop</button>
+        </div>
+        <button class="btn btn-secondary btn-sm w-full" id="btn-auto-demo" data-running="false">▶ Auto Demo</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="header-left">
+        <h1 id="header-title">Dashboard</h1>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-ghost btn-icon tooltip" data-tooltip="Settings" id="btn-settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content-area">
+      <!-- ========== DASHBOARD VIEW ========== -->
+      <div class="view active" id="view-dashboard">
+        <!-- Risk Banner -->
+        <div class="risk-banner level-0" id="risk-banner">
+          <div class="risk-icon">✅</div>
+          <div class="risk-info">
+            <div class="risk-level-text">Level 0 — NORMAL</div>
+            <div class="risk-reason">All systems operating within normal parameters.</div>
+          </div>
+        </div>
+
+        <!-- Gauge Cluster -->
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Live Gauges
+          </h2>
+        </div>
+        <div class="gauge-cluster" style="margin-bottom: 24px;">
+          <div id="gauge-speed"></div>
+          <div id="gauge-rpm"></div>
+          <div id="gauge-engine-temp"></div>
+          <div id="gauge-coolant"></div>
+        </div>
+
+        <!-- Metrics Grid + Event Feed -->
+        <div class="dashboard-grid-wide">
+          <div>
+            <div class="section-header">
+              <h2 class="section-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                Sensor Readings
+              </h2>
+            </div>
+            <div class="dashboard-grid">
+              <!-- Driver Metrics -->
+              <div class="metric-card" id="metric-drowsiness">
+                <div class="metric-icon purple">👁️</div>
+                <div class="metric-info">
+                  <div class="metric-label">Drowsiness</div>
+                  <div class="metric-value">0.0<span class="unit">%</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+
+              <div class="metric-card" id="metric-alcohol">
+                <div class="metric-icon red">🧪</div>
+                <div class="metric-info">
+                  <div class="metric-label">Alcohol BAC</div>
+                  <div class="metric-value">0.000<span class="unit">BAC</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+
+              <!-- Vehicle Metrics -->
+              <div class="metric-card" id="metric-oil-pressure">
+                <div class="metric-icon yellow">🛢️</div>
+                <div class="metric-info">
+                  <div class="metric-label">Oil Pressure</div>
+                  <div class="metric-value">35.0<span class="unit">psi</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+
+              <div class="metric-card" id="metric-battery">
+                <div class="metric-icon green">🔋</div>
+                <div class="metric-info">
+                  <div class="metric-label">Battery</div>
+                  <div class="metric-value">13.8<span class="unit">V</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+
+              <div class="metric-card" id="metric-vibration">
+                <div class="metric-icon blue">📳</div>
+                <div class="metric-info">
+                  <div class="metric-label">Vibration</div>
+                  <div class="metric-value">1.2<span class="unit">g</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+
+              <div class="metric-card" style="grid-column: span 1;">
+                <div class="metric-icon cyan">📍</div>
+                <div class="metric-info">
+                  <div class="metric-label">GPS Location</div>
+                  <div class="metric-value" id="metric-gps" style="font-size: 0.85rem;">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tyre Pressures -->
+            <div class="section-header" style="margin-top: 24px;">
+              <h2 class="section-title">🛞 Tyre Pressure</h2>
+            </div>
+            <div class="dashboard-grid" style="grid-template-columns: repeat(4, 1fr);">
+              <div class="metric-card" id="metric-tyre-fl">
+                <div class="metric-info">
+                  <div class="metric-label">Front Left</div>
+                  <div class="metric-value">32.0<span class="unit">psi</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+              <div class="metric-card" id="metric-tyre-fr">
+                <div class="metric-info">
+                  <div class="metric-label">Front Right</div>
+                  <div class="metric-value">32.0<span class="unit">psi</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+              <div class="metric-card" id="metric-tyre-rl">
+                <div class="metric-info">
+                  <div class="metric-label">Rear Left</div>
+                  <div class="metric-value">31.0<span class="unit">psi</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+              <div class="metric-card" id="metric-tyre-rr">
+                <div class="metric-info">
+                  <div class="metric-label">Rear Right</div>
+                  <div class="metric-value">31.0<span class="unit">psi</span></div>
+                </div>
+                <div class="metric-status normal"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Feed -->
+          <div>
+            <div class="section-header">
+              <h2 class="section-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                Live Events
+              </h2>
+            </div>
+            <div class="card" style="padding: 0; max-height: 500px; overflow: hidden;">
+              <div class="event-feed" id="event-feed">
+                <div class="empty-state" style="padding: 40px;">
+                  <div class="empty-icon">📡</div>
+                  <div class="empty-title">No events yet</div>
+                  <div class="empty-desc">Start the simulation to see live safety events.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="dashboard-grid-wide" style="margin-top: 24px;">
+          <div class="chart-panel">
+            <div class="chart-header">
+              <span class="chart-title">🌡️ Temperature Trends</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-temp"></canvas>
+            </div>
+          </div>
+          <div class="chart-panel">
+            <div class="chart-header">
+              <span class="chart-title">👁️ Driver Attention</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-driver"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== AGENTS VIEW ========== -->
+      <div class="view" id="view-agents">
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.73 12.73 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            Agent Monitor
+          </h2>
+          <span class="badge badge-info">7 Agents Active</span>
+        </div>
+        <div id="agents-container">
+          <div class="empty-state">
+            <div class="empty-icon">🤖</div>
+            <div class="empty-title">Agents Standby</div>
+            <div class="empty-desc">Start the simulation to see agent activity and assessments.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== MAP VIEW ========== -->
+      <div class="view" id="view-map">
+        <div class="section-header map-header-flex">
+          <div>
+            <h2 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+              Hazard Map & AI Spatial Copilot
+            </h2>
+            <div class="text-xs text-secondary" style="margin-top: 4px;">Live GPS Telemetry with Groq LPU Route Safety Engine</div>
+          </div>
+
+          <!-- AI Map Toolbar -->
+          <div class="map-toolbar">
+            <button class="btn btn-primary btn-sm" id="btn-map-ai-assess">
+              ⚡ AI Route Assessment
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-map-safe-haven">
+              🏥 Find Safe Haven
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-map-emergency-lane">
+              🚑 Yield Corridor
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btn-map-clear">
+              ✕ Clear AI Route
+            </button>
+          </div>
+        </div>
+
+        <div class="map-view-wrapper">
+          <div id="map-container" class="full-map"></div>
+
+          <!-- Floating AI Copilot Card -->
+          <div class="map-ai-drawer" id="map-ai-drawer">
+            <div class="map-ai-header">
+              <div class="map-ai-badge">
+                <span class="pulse-dot"></span>
+                <span>Groq AI Copilot (Bangalore Grid)</span>
+              </div>
+              <button class="map-ai-toggle" id="btn-toggle-map-drawer" title="Toggle drawer">_</button>
+            </div>
+
+            <div class="map-ai-body" id="map-ai-content">
+              <div class="map-ai-placeholder">
+                <p>📍 Click <strong>AI Route Assessment</strong> or <strong>Find Safe Haven</strong> to analyze the road ahead using Groq AI.</p>
+                <div class="map-quick-prompts">
+                  <span class="map-chip" data-prompt="Assess route hazards and speed limit">⚠️ Hazard Check</span>
+                  <span class="map-chip" data-prompt="Where is the closest medical facility or emergency bay?">🏥 Nearest Hospital</span>
+                  <span class="map-chip" data-prompt="Where should I pull over if vehicle overheats?">🛑 Safe Pull-Over</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Map AI Quick Query Input -->
+            <div class="map-ai-input-bar">
+              <input type="text" id="map-ai-query-input" placeholder="Ask Map Copilot (e.g. 'Is route ahead clear?')...">
+              <button id="btn-map-query-send" class="btn btn-primary btn-xs">Ask</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== CHAT VIEW ========== -->
+      <div class="view" id="view-chat">
+        <div class="chat-container">
+          <div class="chat-header">
+            <div class="chat-avatar">🛡️</div>
+            <div class="chat-header-info">
+              <div class="chat-header-name">SmartGuard AI Assistant</div>
+              <div class="chat-header-status">
+                <span class="status-dot active"></span>
+                Online • Powered by Groq AI (Ultra-Fast LPU)
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chat-messages">
+            <!-- Messages rendered by JS -->
+
+            <!-- Typing indicator -->
+            <div class="typing-indicator" id="chat-typing" style="display: none;">
+              <div class="dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div>
+              <span class="typing-label">SmartGuard is thinking...</span>
+            </div>
+          </div>
+
+          <div class="chat-quick-actions">
+            <button class="quick-action-btn">What is the vehicle status?</button>
+            <button class="quick-action-btn">Why did I receive an alert?</button>
+            <button class="quick-action-btn">Show today's safety events</button>
+            <button class="quick-action-btn">Does my vehicle need maintenance?</button>
+            <button class="quick-action-btn">Where is the emergency vehicle?</button>
+            <button class="quick-action-btn">Show engine problems</button>
+          </div>
+
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Ask SmartGuard AI anything..." autocomplete="off">
+            <button class="chat-send-btn" id="chat-send">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== ACCIDENT OVERLAY ==================== -->
+<div class="accident-overlay" id="accident-overlay">
+  <div class="accident-panel">
+    <div style="font-size: 4rem; margin-bottom: 16px;">🚨</div>
+    <div style="font-size: 1.3rem; font-weight: 700; color: var(--risk-critical); margin-bottom: 8px;">ACCIDENT DETECTED</div>
+    <div class="countdown-number" id="countdown-number">30</div>
+    <div class="countdown-label">seconds until emergency alert is sent</div>
+    <button class="btn btn-danger" id="accident-cancel" style="padding: 12px 40px; font-size: 1rem;">
+      ✕ CANCEL — I'm OK
+    </button>
+    <div class="cancel-text">Press cancel if this is a false alarm</div>
+  </div>
+</div>
+
+<!-- ==================== SETTINGS MODAL ==================== -->
+<div class="modal-overlay" id="settings-overlay">
+  <div class="modal">
+    <div class="modal-title">⚙️ Settings</div>
+
+    <div class="form-group">
+      <label>Groq / AI API Key</label>
+      <input type="password" class="input" id="gemini-key-input" placeholder="gsk_...">
+      <div class="helper">Configured with Groq LPU API key for ultra-fast reasoning and map intelligence</div>
+    </div>
+
+    <div class="form-group">
+      <label>Voice Warnings</label>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <label class="toggle">
+          <input type="checkbox" checked>
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="text-sm text-secondary">Enable spoken alerts</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Sound Effects</label>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <label class="toggle">
+          <input type="checkbox" checked>
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="text-sm text-secondary">Enable warning sounds</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="settings-close">Cancel</button>
+      <button class="btn btn-primary" id="settings-save">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main App Script -->
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>
